@@ -4,13 +4,14 @@
 
 Projeto Aplicado IV — Tecnologia em Ciência de Dados — 2026.2 · Autoria: Thainá Silva Leite
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/slthaina/projeto-aplicado-iv/blob/main/PROJETO_APLICADO_IV_ETAPA4.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/slthaina/projeto-aplicado-iv-entrega-final/blob/main/PROJETO_APLICADO_IV_ETAPA4_FINAL.ipynb)
 
 | Entregável | Onde |
 |---|---|
-| Notebook do projeto (texto + código + resultados) | [`PROJETO_APLICADO_IV_ETAPA4.ipynb`](./PROJETO_APLICADO_IV_ETAPA4.ipynb) |
-| Código do pipeline | [`arquivos_projeto/`](./arquivos_projeto) |
-| Vídeo de apresentação | _adicionar link do YouTube aqui_ |
+| Notebook do projeto (texto + código + resultados) | [`PROJETO_APLICADO_IV_ETAPA4_FINAL.ipynb`](./PROJETO_APLICADO_IV_ETAPA4_FINAL.ipynb) |
+| Painel analítico (baixe e abra no navegador) | [`painel/painel_arboviroses.html`](./painel/painel_arboviroses.html) |
+| Código do pipeline | [`src/`](./src) e [`run_all.py`](./run_all.py) |
+| Vídeo de apresentação | [`video/Aedes_aegypti_e_arboviroses.mp4`](https://github.com/slthaina/projeto-aplicado-iv-entrega-final/blob/main/video/Aedes_aegypti_e_arboviroses.mp4) |
 
 ## Problema e objetivo
 
@@ -27,7 +28,7 @@ Dengue, chikungunya e zika têm forte componente sazonal ligado ao clima, mas n�
 
 - **Epidemiológicos e climáticos:** InfoDengue (via API do Mosqlimate), séries semanais de 2010 a 2024.
 - **Recorte:** 5 municípios (um por região) × 3 doenças. Brasília (DF), Manaus (AM), Porto Alegre (RS), Recife (PE) e São Paulo (SP); dengue, chikungunya e zika.
-- **Volume:** 45 arquivos brutos (5 × 3 × 3 janelas), já incluídos em `arquivos_projeto/data/raw/` (cerca de 13 MB no total em `data/`, dentro do limite do GitHub).
+- **Volume:** 45 arquivos brutos (5 × 3 × 3 janelas), já incluídos em `data/raw/` (cerca de 13 MB no total em `data/`, dentro do limite do GitHub).
 - **Cuidados com a qualidade:** chikungunya e zika só são usadas a partir de 2015 (sem circulação relevante antes); a série de zika termina na SE 7/2024; semanas ausentes não viram zero; o clima do InfoDengue não tem precipitação e `tempmin` é suspeita, então só `tempmed` e `umidmed` são usadas. Detalhes na seção de EDA do notebook.
 
 ## Metodologia
@@ -65,15 +66,19 @@ Dengue, chikungunya e zika têm forte componente sazonal ligado ao clima, mas n�
 - **Clima:** temperatura e umidade defasadas não trouxeram ganho consistente de previsão (razão mediana de RMSE de 1,005 no SARIMAX). Isso **não** indica que o clima seja irrelevante: os dados climáticos têm limitações importantes (ver abaixo).
 - **Semanas atípicas:** 11 na dengue, 2 na chikungunya e 3 no zika; várias caem na virada do ano epidemiológico, e os dados não permitem separar surto real de efeito de notificação.
 
+## Painel analítico
+
+Página única, sem instalação nem internet: baixe `painel/painel_arboviroses.html` e abra no navegador. Permite escolher município e doença (RF1, RF2), ver a série histórica (RF3), os pontos de mudança (RF4), temperatura e umidade (RF5), as previsões de 1 a 4 semanas no período de teste, com escolha de modelos e erro de cada um (RF6), e as semanas atípicas (RF7). As previsões são as do período de teste já calculado; o painel não prevê semanas futuras. Para regenerá-lo: `python src/gerar_painel.py`.
+
 ## Como reproduzir
 
-**Opção 1: só o notebook** (usa os resultados já gerados em `arquivos_projeto/`):
+**Opção 1: só o notebook** (usa os resultados já gerados em ``):
 
 ```bash
 git clone https://github.com/slthaina/projeto-aplicado-iv.git
 cd projeto-aplicado-iv
 pip install -r requirements.txt
-jupyter notebook PROJETO_APLICADO_IV_ETAPA4.ipynb
+jupyter notebook PROJETO_APLICADO_IV_ETAPA4_FINAL.ipynb
 ```
 
 No Google Colab, basta abrir pelo botão acima; a primeira célula clona o repositório.
@@ -81,9 +86,9 @@ No Google Colab, basta abrir pelo botão acima; a primeira célula clona o repos
 **Opção 2: refazer todo o pipeline a partir dos dados brutos** (cerca de 3 minutos em um núcleo):
 
 ```bash
-python arquivos_projeto/run_all.py               # Etapas 3 e 4
-python arquivos_projeto/run_all.py --so-etapa4   # só decomposição, testes, modelos e avaliação
-python arquivos_projeto/run_all.py --coletar     # também refaz a coleta na API (precisa de internet)
+python run_all.py               # Etapas 3 e 4
+python run_all.py --so-etapa4   # só decomposição, testes, modelos e avaliação
+python run_all.py --coletar     # também refaz a coleta na API (precisa de internet)
 ```
 
 A reexecução completa foi testada e regenera os 17 CSVs de `data/processed/` idênticos aos versionados. Os modelos usam `random_state = 42`.
@@ -91,17 +96,18 @@ A reexecução completa foi testada e regenera os 17 CSVs de `data/processed/` i
 ## Estrutura do repositório
 
 ```
-├── PROJETO_APLICADO_IV_ETAPA4.ipynb   # notebook principal (texto, código e resultados)
+├── PROJETO_APLICADO_IV_ETAPA4_FINAL.ipynb   # notebook principal (texto, código e resultados)
 ├── requirements.txt
-├── arquivos_projeto/
-│   ├── config.py                      # municípios, doenças, janelas
-│   ├── run_all.py                     # executa o pipeline completo
-│   ├── src/                           # scripts das Etapas 3 e 4
-│   ├── data/raw/epidemio/             # dados brutos (InfoDengue)
-│   ├── data/processed/                # bases integradas e resultados em CSV
-│   └── outputs/                       # logs, validação e figuras (outputs/etapa4/)
-├── figuras/                           # diagrama da solução
-└── historico/                         # notebook da Etapa 3, preservado
+├── config.py                      # municípios, doenças, janelas
+├── run_all.py                     # executa o pipeline completo
+├── src/                           # scripts das Etapas 3 e 4
+├── painel/                        # painel analítico (HTML autônomo) e seu modelo
+├── data/raw/epidemio/             # dados brutos (InfoDengue)
+├── data/processed/                # bases integradas e resultados em CSV
+├── outputs/                       # logs, validação e figuras (outputs/etapa4/)
+├── video/                         # vídeo de apresentação (MP4)
+├── figuras/                       # diagrama da solução
+└── historico/                     # notebook da Etapa 3, preservado
 ```
 
 ## Limitações
